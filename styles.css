@@ -512,8 +512,91 @@ h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.1; letter-spacing
    Visible by default so content is never lost if JS is slow/blocked.
    The `.js` flag (added before paint) opts elements into the animation. */
 .reveal { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.js .reveal { opacity: 0; transform: translateY(28px); }
-.js .reveal.is-visible { opacity: 1; transform: none; }
+.js .reveal { opacity: 0; transform: translateY(30px); will-change: opacity, transform; }
+.js .reveal[data-reveal="left"]  { transform: translateX(-48px); }
+.js .reveal[data-reveal="right"] { transform: translateX(48px); }
+.js .reveal[data-reveal="zoom"]  { transform: scale(.9); }
+.js .reveal[data-reveal="up"]    { transform: translateY(40px); }
+.js .reveal.is-visible { opacity: 1; transform: none; will-change: auto; }
+
+/* ---------- Scroll progress bar ---------- */
+.scroll-progress {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 200;
+  transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--green-400), var(--green-600) 55%, var(--amber));
+  box-shadow: 0 0 12px rgba(52,200,115,.55);
+  pointer-events: none;
+}
+
+/* ---------- Parallax layers ---------- */
+[data-parallax] { will-change: transform; }
+
+/* ---------- Condensing sticky header (desktop) ---------- */
+.header__inner { transition: min-height .32s var(--ease); }
+.brand__mark { transition: transform .32s var(--ease), box-shadow .32s var(--ease); }
+@media (min-width: 721px) {
+  .header.is-scrolled .header__inner { min-height: 60px; }
+  .header.is-scrolled .brand__mark { transform: scale(.88); }
+}
+
+/* ---------- Marquee ticker ---------- */
+.marquee {
+  overflow: hidden; background: var(--ink-900); padding: 20px 0;
+  border-block: 1px solid rgba(255,255,255,.07);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee__track { display: inline-flex; width: max-content; animation: marquee 34s linear infinite; }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+.marquee__group { display: inline-flex; align-items: center; }
+.marquee__group span {
+  font-family: var(--font-head); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.05rem, 2.3vw, 1.7rem); letter-spacing: -.01em; color: #fff; padding: 0 .55em; white-space: nowrap;
+}
+.marquee__group span:nth-of-type(even) { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.55); }
+.marquee__group i { color: var(--green-400); font-style: normal; font-size: .8em; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Card spotlight + tilt (fine pointers) ---------- */
+.service, .review { --mx: 50%; --my: 50%; }
+.service::after, .review::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity .3s var(--ease); z-index: 1;
+  background: radial-gradient(340px circle at var(--mx) var(--my), rgba(52,200,115,.15), transparent 62%);
+}
+.service:hover::after, .review:hover::after { opacity: 1; }
+.service > *, .review > * { position: relative; z-index: 2; }
+.js .service, .js .review { transform: perspective(1000px) rotateX(0) rotateY(0) translateY(0); transform-style: preserve-3d; }
+.js .service:hover { transform: perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px) scale(1.01); }
+.js .review:hover  { transform: perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px); }
+
+/* ---------- Magnetic buttons ---------- */
+.btn--lg { will-change: transform; }
+
+/* ---------- Back to top ---------- */
+.to-top {
+  position: fixed; right: 20px; bottom: 20px; z-index: 90; width: 50px; height: 50px; border-radius: 50%;
+  display: grid; place-items: center; border: 1.5px solid var(--line); background: #fff; color: var(--green-600);
+  box-shadow: var(--shadow-md); cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(14px) scale(.9);
+  transition: opacity .3s var(--ease), transform .3s var(--ease), visibility .3s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { color: var(--green-700); border-color: var(--green-300); transform: translateY(-3px); }
+.to-top svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* ---------- "How It Works" scroll-fill connector ---------- */
+.process__line {
+  position: absolute; top: 66px; left: 15%; right: 15%; height: 3px; z-index: 0;
+  background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden;
+}
+.process__line-fill {
+  display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left;
+  background: linear-gradient(90deg, var(--green-400), var(--green-600));
+  box-shadow: 0 0 14px rgba(52,200,115,.6);
+}
+.process .step { background: #0f201a; }
+@media (max-width: 960px) { .process__line { display: none; } }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
@@ -545,6 +628,7 @@ h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.1; letter-spacing
   .services__grid, .reviews__grid, .process__grid { grid-template-columns: 1fr; }
   .footer__inner { grid-template-columns: 1fr; }
   .fab { display: grid; }
+  .to-top { bottom: 88px; right: 18px; width: 46px; height: 46px; }
   .cta-banner__inner { flex-direction: column; align-items: flex-start; }
   .grid-2 { grid-template-columns: 1fr; }
 }
@@ -558,5 +642,8 @@ h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.1; letter-spacing
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important;
     transition-duration: .001ms !important; scroll-behavior: auto !important; }
-  .reveal { opacity: 1; transform: none; }
+  .js .reveal, .reveal { opacity: 1 !important; transform: none !important; }
+  .marquee__track { animation: none !important; }
+  [data-parallax] { transform: none !important; }
+  .marquee { -webkit-mask-image: none; mask-image: none; }
 }
